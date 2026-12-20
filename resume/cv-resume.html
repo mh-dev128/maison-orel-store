@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Resume</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=Playfair+Display:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#111;--muted:#5b5b5b;--accent:#b8862b;--line:#e5e1d8}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,system-ui,sans-serif;color:var(--ink);background:#f4f1ea;line-height:1.55}
+.page{max-width:880px;margin:2.5rem auto;background:#fff;padding:3.2rem 3.4rem;box-shadow:0 20px 60px rgba(0,0,0,.08)}
+header{display:flex;justify-content:space-between;gap:2rem;border-bottom:2px solid var(--ink);padding-bottom:1.6rem}
+h1{font-family:"Playfair Display",serif;font-size:2.8rem;letter-spacing:-.02em;line-height:1}
+.role{color:var(--accent);font-weight:600;letter-spacing:.14em;text-transform:uppercase;font-size:.8rem;margin-top:.6rem}
+.contact{text-align:right;font-size:.85rem;color:var(--muted)}
+.contact a{color:var(--ink);text-decoration:none}
+section{margin-top:1.8rem}
+h2{font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;color:var(--accent);margin-bottom:.9rem;font-weight:800}
+p.summary{font-size:1.02rem;color:#222}
+.job{display:grid;grid-template-columns:170px 1fr;gap:1.4rem;padding:1rem 0;border-top:1px solid var(--line)}
+.job:first-of-type{border-top:0}
+.when{font-size:.8rem;color:var(--muted)}
+.job h3{font-size:1.05rem}
+.job .co{color:var(--muted);font-size:.9rem;margin-bottom:.4rem}
+ul{padding-left:1.1rem}
+li{margin:.25rem 0;font-size:.93rem}
+.skills{display:flex;flex-wrap:wrap;gap:.5rem}
+.skills span{border:1px solid var(--line);padding:.3rem .7rem;font-size:.8rem;border-radius:999px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;text-align:center}
+.stats strong{display:block;font-family:"Playfair Display",serif;font-size:2rem;color:var(--ink)}
+.stats span{font-size:.75rem;color:var(--muted);text-transform:uppercase;letter-spacing:.1em}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:2rem}
+.note{font-size:.75rem;color:#8a7a55;background:#fbf7ee;padding:.7rem .9rem;margin-top:2rem;border-left:3px solid var(--accent)}
+@media print{body{background:#fff}.page{box-shadow:none;margin:0;padding:1.5cm}.note{display:none}}
+@media(max-width:700px){.page{padding:1.6rem}header{flex-direction:column}.contact{text-align:left}.job,.two{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr 1fr}}
+</style>
+</head>
+<body>
+<main class="page">
+  <header>
+    <div>
+      <h1>[Your Full Name]</h1>
+      <div class="role">Freelance Full-Stack Developer · Web &amp; Product Design</div>
+    </div>
+    <div class="contact">
+      [City, Country]<br>
+      <a href="mailto:you@email.com">you@email.com</a><br>
+      <a href="#">linkedin.com/in/yourname</a><br>
+      <a href="#">yourportfolio.com</a>
+    </div>
+  </header>
+
+  <section>
+    <h2>Profile</h2>
+    <p class="summary">Freelance full-stack developer building fast, animated, responsive web products end to end: React front ends with motion design, Node.js and Express back ends, authentication, payments and databases. Delivers work on time, communicates clearly across time zones, and treats every client’s project as a long-term partnership.</p>
+  </section>
+
+  <section>
+    <div class="stats">
+      <div><strong>[00+]</strong><span>Projects delivered</span></div>
+      <div><strong>[0.0★]</strong><span>Average client rating</span></div>
+      <div><strong>[0+]</strong><span>Years freelancing</span></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Selected Work</h2>
+    <div class="job">
+      <div class="when">[2025 – Present]</div>
+      <div>
+        <h3>Lead Developer, Independent Projects</h3>
+        <div class="co">Freelance · Remote · Clients in [countries]</div>
+        <ul>
+          <li>Designed and shipped full-stack e-commerce and booking platforms with React, Express and MongoDB or PostgreSQL.</li>
+          <li>Built scroll-driven, motion-rich interfaces that raised average time-on-page by [X]% for clients.</li>
+          <li>Implemented secure JWT authentication, role-based access and payment integrations (Stripe, PayPal).</li>
+        </ul>
+      </div>
+    </div>
+    <div class="job">
+      <div class="when">[Year – Year]</div>
+      <div>
+        <h3>Frontend Developer</h3>
+        <div class="co">[Company or Platform]</div>
+        <ul>
+          <li>Delivered [N] client websites on time, with a [X]% reduction in load time through code splitting and asset optimisation.</li>
+          <li>Led accessibility and responsive-design audits, lifting Lighthouse scores above 95 on mobile.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Skills</h2>
+    <div class="skills">
+      <span>React</span><span>TypeScript</span><span>JavaScript</span><span>Node.js</span><span>Express</span><span>PostgreSQL</span><span>MongoDB</span><span>Framer Motion</span><span>GSAP</span><span>Three.js</span><span>REST &amp; GraphQL</span><span>JWT &amp; OAuth</span><span>Stripe</span><span>Docker</span><span>Git</span><span>Figma</span>
+    </div>
+  </section>
+
+  <section class="two">
+    <div>
+      <h2>Education</h2>
+      <p><strong>[Degree]</strong><br>[University], [Year]</p>
+    </div>
+    <div>
+      <h2>Languages</h2>
+      <p>English — Professional<br>Persian — Native<br>[Other] — [Level]</p>
+    </div>
+  </section>
+
+  <section>
+    <h2>Certifications &amp; Recognition</h2>
+    <ul>
+      <li>[Certification name], [Issuer], [Year]</li>
+      <li>[Award or featured project], [Platform], [Year]</li>
+    </ul>
+  </section>
+
+  <p class="note">Fill in every [bracketed] field with your real details, numbers and links before sending. Remove any line you cannot back up with evidence.</p>
+</main>
+</body>
+</html>
