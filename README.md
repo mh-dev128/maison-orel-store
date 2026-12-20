@@ -5,7 +5,7 @@ A cinematic, animated perfume storefront. Golden silk drapes move in the backgro
 ## Preview
 
 ### Hero: bottle, liquid and silk
-![Hero](https://drive.google.com/uc?export=view&id=14kOrTlRKfDOsG4WMUo_PfHZIkAG2SbC7)
+![Hero](https://drive.google.com/uc?export=view&id=1kGIOod4n294ZkGRRqPambWejcMUi7uYP)
 
 ### Craft: violet light and wavy text on scroll
 ![Craft](https://drive.google.com/uc?export=view&id=17iIB0z2ZxQZWw_ZQcElJOQfdlGRwhq4Y)
