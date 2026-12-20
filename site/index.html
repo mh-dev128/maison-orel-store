@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:search" content="Cinematic amber perfume store preview with animated silk drapes, a liquid-filled bottle that shifts from amber to blue on scroll, scroll-revealed text, cart drawer and account modal.">
+<title>MAISON ORÉL</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Montserrat:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+:root{--amber:#e0a84a;--gold:#ffd88a;--deep:#0a0705;--cream:#f7ead2;--blue:#3d7bff;--liq1:#f0a030;--liq2:#c8651a}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:"Montserrat",system-ui,sans-serif;background:var(--deep);color:var(--cream);overflow-x:hidden;-webkit-font-smoothing:antialiased}
+h1,h2,h3,.brand{font-family:"Cormorant Garamond",serif;font-weight:400}
+a{color:inherit;text-decoration:none}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+
+/* Fixed silk canvas behind everything */
+#silk{position:fixed;inset:0;z-index:0;pointer-events:none}
+.vignette{position:fixed;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse at 50% 40%,transparent 35%,rgba(0,0,0,.75) 100%)}
+.tint{position:fixed;inset:0;z-index:1;pointer-events:none;background:radial-gradient(circle at 50% 45%,rgba(61,123,255,.5),transparent 60%);opacity:0;mix-blend-mode:screen;transition:opacity .4s}
+.violet{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:0;mix-blend-mode:screen;background:radial-gradient(ellipse at 15% 20%,rgba(150,80,255,.45),transparent 50%),radial-gradient(ellipse at 85% 80%,rgba(110,50,230,.4),transparent 55%);transition:opacity .6s}
+.spot{position:fixed;left:0;top:0;width:520px;height:520px;margin:-260px 0 0 -260px;border-radius:50%;z-index:1;pointer-events:none;background:radial-gradient(circle,rgba(255,210,140,.16),transparent 60%);mix-blend-mode:screen;transition:opacity .4s}
+.grain{position:fixed;inset:-50%;z-index:2;pointer-events:none;opacity:.05;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");animation:grain 1s steps(6) infinite}
+@keyframes grain{0%{transform:translate(0,0)}20%{transform:translate(-3%,2%)}40%{transform:translate(2%,-3%)}60%{transform:translate(-2%,3%)}80%{transform:translate(3%,-1%)}}
+
+/* Navigation */
+.nav{position:fixed;top:0;left:0;right:0;z-index:20;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:1.2rem clamp(1rem,4vw,3rem);transition:background .4s,padding .4s}
+.nav.solid{background:rgba(10,7,5,.75);backdrop-filter:blur(10px);padding:.8rem clamp(1rem,4vw,3rem)}
+.nav nav{display:flex;gap:1.4rem;font-size:.7rem;letter-spacing:.22em;text-transform:uppercase}
+.nav nav.r{justify-content:flex-end}
+.nav a,.nav button{opacity:.8;transition:opacity .3s,color .3s}
+.nav a:hover,.nav button:hover{opacity:1;color:var(--gold)}
+.brand{font-size:clamp(1.1rem,2.4vw,1.5rem);letter-spacing:.4em;color:var(--gold);text-align:center}
+.badge{display:inline-grid;place-items:center;min-width:18px;height:18px;border-radius:9px;background:var(--amber);color:var(--deep);font-size:.6rem;font-weight:600;margin-left:.3rem}
+
+/* Hero */
+.stage{position:relative;z-index:3;min-height:100vh;display:grid;place-items:center;padding:6rem 1rem 3rem}
+.hero-wrap{display:grid;grid-template-columns:1fr 1.1fr 1fr;align-items:center;gap:2vw;width:min(1200px,100%)}
+.side{font-size:.7rem;letter-spacing:.2em;text-transform:uppercase;opacity:0;animation:fadeUp 1.2s .8s forwards}
+.side.l{text-align:left;border-left:1px solid rgba(255,216,138,.5);padding-left:1rem}
+.side.r{text-align:right;border-right:1px solid rgba(255,216,138,.5);padding-right:1rem}
+.side em{display:block;font-family:"Cormorant Garamond",serif;font-size:1.8rem;letter-spacing:0;text-transform:none;color:var(--gold);margin-bottom:.4rem}
+.bottle-box{position:relative;width:min(340px,70vw);margin:auto;animation:float 6s ease-in-out infinite}
+.bottle-box svg{width:100%;height:auto;overflow:visible;filter:drop-shadow(0 30px 50px rgba(224,168,74,.35)) drop-shadow(0 0 50px rgba(150,90,255,.45))}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+.wave{animation:slosh 4s ease-in-out infinite}
+@keyframes slosh{0%,100%{transform:translateX(-6px)}50%{transform:translateX(6px)}}
+.wave2{animation:slosh 5.5s ease-in-out -2s infinite;opacity:.6}
+.title{position:absolute;left:0;right:0;top:-18vh;text-align:center;font-family:"Cormorant Garamond",serif;font-style:italic;font-size:clamp(2.6rem,7vw,5.4rem);color:var(--gold);line-height:1;opacity:0;animation:fadeUp 1.4s .3s forwards}
+.hero-cta{position:absolute;left:50%;bottom:-17vh;transform:translateX(-50%);opacity:0;animation:fadeUp 1.2s 1.4s forwards}
+@keyframes fadeUp{from{opacity:0;transform:translateY(24px);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
+.scroll-cue{display:none;position:absolute;bottom:.8rem;left:50%;transform:translateX(-50%);font-size:.6rem;letter-spacing:.3em;opacity:.6}
+.scroll-cue::after{content:"";display:block;width:1px;height:38px;margin:.6rem auto 0;background:linear-gradient(var(--gold),transparent);animation:cue 2s infinite}
+@keyframes cue{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+
+.btn{display:inline-block;padding:1rem 2.2rem;border:1px solid var(--amber);color:var(--gold);font-size:.7rem;letter-spacing:.25em;text-transform:uppercase;position:relative;overflow:hidden;transition:color .4s}
+.btn::before{content:"";position:absolute;inset:0;background:linear-gradient(120deg,var(--amber),var(--gold));transform:translateX(-101%);transition:transform .5s cubic-bezier(.2,.8,.2,1);z-index:-1}
+.btn:hover{color:var(--deep)}
+.btn:hover::before{transform:none}
+.btn.solid{background:var(--amber);color:var(--deep)}
+
+/* Sections */
+section.s{position:relative;z-index:3;padding:14vh clamp(1.2rem,6vw,6rem)}
+.eyebrow{font-size:.65rem;letter-spacing:.35em;text-transform:uppercase;color:var(--amber);margin-bottom:1.2rem}
+h2{font-size:clamp(2.2rem,5vw,4rem);line-height:1.05;color:var(--gold);max-width:16ch}
+.lead{max-width:52ch;opacity:.8;line-height:1.8;margin-top:1.5rem;font-size:.95rem}
+.word{display:inline-block;opacity:.18;transition:opacity .25s}
+.word.on{opacity:1}
+.products{display:grid;grid-template-columns:repeat(3,1fr);gap:2rem;margin-top:5rem}
+.pcard{position:relative;padding:2.2rem 1.8rem;border:1px solid rgba(224,168,74,.25);background:linear-gradient(160deg,rgba(224,168,74,.12),rgba(10,7,5,.4));backdrop-filter:blur(8px);transform-style:preserve-3d;transition:transform .3s,border-color .4s;will-change:transform}
+.pcard:hover{border-color:var(--gold)}
+.pcard .num{font-family:"Cormorant Garamond",serif;font-style:italic;color:var(--amber);font-size:1.1rem}
+.pcard h3{font-size:2rem;color:var(--gold);margin:.6rem 0 .3rem}
+.pcard p{font-size:.8rem;opacity:.7;line-height:1.6}
+.pcard .row{display:flex;justify-content:space-between;align-items:center;margin-top:1.8rem}
+.price{font-family:"Cormorant Garamond",serif;font-size:1.7rem}
+.add{padding:.7rem 1.1rem;border:1px solid var(--amber);font-size:.62rem;letter-spacing:.2em;text-transform:uppercase;transition:all .3s}
+.add:hover{background:var(--amber);color:var(--deep)}
+.pill{display:inline-block;margin-bottom:.8rem;padding:.3rem .7rem;border:1px solid rgba(224,168,74,.4);font-size:.58rem;letter-spacing:.2em;text-transform:uppercase}
+.craft{display:grid;grid-template-columns:1fr 1fr;gap:4rem;align-items:center}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-top:3rem}
+.stats div{border-top:1px solid rgba(224,168,74,.35);padding-top:1rem}
+.stats strong{display:block;font-family:"Cormorant Garamond",serif;font-size:2.8rem;color:var(--gold);font-weight:400}
+.stats span{font-size:.65rem;letter-spacing:.18em;text-transform:uppercase;opacity:.7}
+.craft-orb{position:relative;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ffe2a0,#c8651a 45%,rgba(120,40,200,.35) 75%,transparent 80%);filter:blur(1px);justify-self:center;width:min(420px,80vw);animation:orb 9s ease-in-out infinite;box-shadow:0 0 120px rgba(224,168,74,.4)}
+@keyframes orb{0%,100%{transform:scale(1) rotate(0)}50%{transform:scale(1.06) rotate(12deg)}}
+footer{position:relative;z-index:3;padding:6rem 1.5rem 3rem;text-align:center;border-top:1px solid rgba(224,168,74,.2)}
+footer .brand{font-size:2.4rem;margin-bottom:1rem}
+footer p{font-size:.7rem;letter-spacing:.2em;opacity:.6;text-transform:uppercase}
+
+/* Drawer and modal */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);backdrop-filter:blur(4px);z-index:40;opacity:0;pointer-events:none;transition:opacity .4s}
+.overlay.open{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:0;height:100%;width:min(420px,100%);z-index:41;background:#120c08;border-left:1px solid rgba(224,168,74,.3);transform:translateX(100%);transition:transform .6s cubic-bezier(.2,.8,.2,1);padding:2rem;display:flex;flex-direction:column}
+.drawer.open{transform:none}
+.drawer h3{font-size:2rem;color:var(--gold);display:flex;justify-content:space-between;align-items:center}
+.lines{flex:1;overflow:auto;margin:1.5rem 0}
+.line{display:flex;justify-content:space-between;padding:1rem 0;border-bottom:1px solid rgba(224,168,74,.2);font-size:.85rem}
+.total{display:flex;justify-content:space-between;font-family:"Cormorant Garamond",serif;font-size:1.6rem;color:var(--gold);margin-bottom:1.2rem}
+.modal{position:fixed;left:50%;top:50%;transform:translate(-50%,-46%) scale(.96);z-index:42;width:min(400px,92vw);background:#120c08;border:1px solid rgba(224,168,74,.35);padding:2.4rem 2rem;opacity:0;pointer-events:none;transition:all .5s cubic-bezier(.2,.8,.2,1)}
+.modal.open{opacity:1;pointer-events:auto;transform:translate(-50%,-50%)}
+.modal h3{font-size:2.2rem;color:var(--gold);margin-bottom:1.4rem}
+.modal input{width:100%;background:transparent;border:0;border-bottom:1px solid rgba(224,168,74,.4);color:var(--cream);padding:.8rem 0;margin-bottom:1rem;font:inherit;outline:none;transition:border-color .3s}
+.modal input:focus{border-color:var(--gold)}
+.modal .btn{width:100%;text-align:center;margin-top:.6rem}
+.switch{margin-top:1.2rem;font-size:.7rem;opacity:.7;letter-spacing:.12em;text-align:center}
+.switch button{color:var(--gold);text-decoration:underline}
+.msg{color:#ff9b8a;font-size:.75rem;min-height:1rem;margin-top:.4rem}
+
+.word.on{opacity:1;color:transparent;background:linear-gradient(90deg,#8f5bff,#d9c2ff,#b07cff,#6a3cd8,#8f5bff);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;text-shadow:0 0 28px rgba(150,90,255,.35);animation:vwave 3s ease-in-out infinite,vmove 5s linear infinite}
+@keyframes vwave{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+@keyframes vmove{to{background-position:-300% 0}}
+.title{white-space:nowrap;width:max-content;left:50%;transform:translateX(-50%);top:-22vh;font-size:clamp(2.2rem,5.6vw,4.6rem);color:#ffd88a;text-shadow:0 0 30px rgba(150,90,255,.55),0 2px 20px rgba(0,0,0,.5);z-index:2}
+.reveal{opacity:0;transform:translateY(50px);transition:opacity 1s,transform 1s cubic-bezier(.2,.8,.2,1)}
+.reveal.in{opacity:1;transform:none}
+
+@media(max-width:1000px){.products{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:860px){.products{grid-template-columns:1fr}
+  .hero-wrap{grid-template-columns:1fr}
+  .side{display:none}
+  .craft{grid-template-columns:1fr;gap:3rem}
+  .stats{grid-template-columns:1fr 1fr 1fr}
+  .nav{grid-template-columns:auto 1fr auto}
+  .nav nav:first-child{display:none}
+  .brand{text-align:left}
+  .title{top:-10vh}
+  .hero-cta{bottom:-6vh}
+}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="silk"></canvas>
+<div class="tint" id="tint"></div>
+<div class="vignette"></div>
+<div class="violet" id="violet"></div>
+<div class="spot" id="spot"></div>
+<div class="grain"></div>
+
+<header class="nav" id="nav">
+  <nav><a href="#collection">Collection</a><a href="#craft">Craft</a></nav>
+  <a class="brand" href="#top">ORÉL</a>
+  <nav class="r"><button id="openAccount">Account</button><button id="openBag">Bag<span class="badge" id="count">0</span></button></nav>
+</header>
+
+<main id="top">
+  <section class="stage">
+    <div class="hero-wrap">
+      <div class="side l"><em>N° 03</em>Woody extrait</div>
+      <div class="bottle-box">
+        <div class="title">Bois Impérial</div>
+        <svg viewBox="0 0 300 420" aria-label="Orél bottle">
+          <defs>
+            <linearGradient id="glass" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset=".25" stop-color="#fff" stop-opacity=".05"/><stop offset=".75" stop-color="#fff" stop-opacity=".08"/><stop offset="1" stop-color="#fff" stop-opacity=".3"/></linearGradient>
+            <linearGradient id="gold" x1="0" x2="1"><stop offset="0" stop-color="#8a5a14"/><stop offset=".5" stop-color="#ffe2a0"/><stop offset="1" stop-color="#8a5a14"/></linearGradient>
+            <linearGradient id="liq" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--liq1)"/><stop offset="1" stop-color="var(--liq2)"/></linearGradient>
+            <clipPath id="body"><rect x="62" y="122" width="176" height="256" rx="12"/></clipPath>
+            <pattern id="ribs" width="8" height="10" patternUnits="userSpaceOnUse"><rect width="4" height="10" fill="#000" opacity=".18"/></pattern>
+          </defs>
+          <rect x="62" y="122" width="176" height="256" rx="12" fill="rgba(224,168,74,.08)"/>
+          <g clip-path="url(#body)">
+            <g id="liquid" style="transform:translateY(0px);transition:transform .2s">
+              <rect x="50" y="170" width="200" height="220" fill="url(#liq)"/>
+              <path class="wave" d="M40 170 Q70 155 100 170 T160 170 T220 170 T280 170 V200 H40Z" fill="#ffd28a" opacity=".85"/>
+              <path class="wave2" d="M40 176 Q70 162 100 176 T160 176 T220 176 T280 176 V200 H40Z" fill="#fff3d0" opacity=".35"/>
+            </g>
+            <rect x="62" y="122" width="176" height="256" fill="url(#glass)"/>
+          </g>
+          <rect x="62" y="122" width="176" height="256" rx="12" fill="none" stroke="url(#gold)" stroke-width="1.5" opacity=".8"/>
+          <rect x="132" y="90" width="36" height="34" fill="url(#gold)"/>
+          <rect x="106" y="34" width="88" height="58" rx="6" fill="url(#gold)"/>
+          <rect x="106" y="34" width="88" height="58" rx="6" fill="url(#ribs)"/>
+          <text x="150" y="268" text-anchor="middle" font-family="Cormorant Garamond,serif" font-size="30" letter-spacing="10" fill="#fff3d6">ORÉL</text>
+          <ellipse cx="150" cy="392" rx="110" ry="14" fill="#ffb347" opacity=".25"/>
+        </svg>
+        <div class="hero-cta"><a class="btn solid" href="#collection">Discover</a></div>
+      </div>
+      <div class="side r"><em>100 ml</em>Paris, France</div>
+    </div>
+    <div class="scroll-cue">SCROLL</div>
+  </section>
+
+  <section class="s" id="craft">
+    <div class="craft">
+      <div>
+        <p class="eyebrow reveal">The Maison</p>
+        <h2 class="split">Every bottle is a slow amber evening, composed by hand in Paris.</h2>
+        <p class="lead reveal">Resins, woods and smoke, blended in small batches and sealed with a single gold line.</p>
+        <div class="stats reveal">
+          <div><strong>12</strong><span>Hand-blended notes</span></div>
+          <div><strong>48h</strong><span>Maceration</span></div>
+          <div><strong>3</strong><span>Signature extraits</span></div>
+        </div>
+      </div>
+      <div class="craft-orb reveal" aria-hidden="true"></div>
+    </div>
+  </section>
+
+  <section class="s" id="collection">
+    <p class="eyebrow reveal">The Collection</p>
+    <h2 class="reveal">Six extraits, one warm light.</h2>
+    <div class="products" id="products"></div>
+  </section>
+</main>
+
+<footer>
+  <div class="brand">ORÉL</div>
+  <p>Maison Orél · Paris · Est. 2026</p>
+</footer>
+
+<div class="overlay" id="overlay"></div>
+<aside class="drawer" id="drawer">
+  <h3>Your Bag <button id="closeBag" aria-label="Close">×</button></h3>
+  <div class="lines" id="lines"></div>
+  <div class="total"><span>Total</span><span id="total">$0</span></div>
+  <button class="btn solid" id="checkout">Checkout</button>
+</aside>
+
+<div class="modal" id="modal">
+  <h3 id="mTitle">Sign In</h3>
+  <input id="mName" placeholder="Full name" style="display:none">
+  <input id="mEmail" type="email" placeholder="Email">
+  <input id="mPass" type="password" placeholder="Password">
+  <div class="msg" id="mMsg"></div>
+  <button class="btn solid" id="mSubmit">Sign in</button>
+  <p class="switch"><button id="mSwitch">New here? Create an account</button></p>
+</div>
+
+<script>
+/* ---------- Silk: animated amber drapes on canvas ---------- */
+const cv=document.getElementById('silk'),ctx=cv.getContext('2d');
+let W,H,DPR,t=0,P=0;
+const strands=Array.from({length:34},(_,i)=>({o:i/34,w:.6+Math.random()*2.4,ph:Math.random()*6.28,a:.025+Math.random()*.06,sp:.6+Math.random()*.8,v:Math.random()<.35}));
+function resize(){DPR=Math.min(2,devicePixelRatio||1);W=cv.width=innerWidth*DPR;H=cv.height=innerHeight*DPR;}
+resize();addEventListener('resize',resize);
+function drawSilk(){
+  t+=0.008;
+  ctx.clearRect(0,0,W,H);
+  const bg=ctx.createRadialGradient(W*.5,H*.45,0,W*.5,H*.45,W*.7);
+  bg.addColorStop(0,'rgba(120,70,20,.35)');bg.addColorStop(1,'rgba(10,7,5,0)');
+  ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+  for(const s of strands){
+    ctx.beginPath();
+    for(let k=0;k<=100;k++){
+      const u=k/100,x=u*W;
+      const bow=Math.sin(u*Math.PI)*H*(0.18+P*0.1)*Math.sin(t*s.sp+s.ph);
+      const y=H*(s.o*0.9+0.05)+bow+Math.sin(u*5.2+t*2+s.ph)*H*s.a*(1+P);
+      k?ctx.lineTo(x,y):ctx.moveTo(x,y);
+    }
+    const g=ctx.createLinearGradient(0,0,W,0);
+    const a=.18+.22*Math.sin(t+s.ph);
+    g.addColorStop(0,'rgba(90,50,10,0)');
+    const c=s.v?`170,110,255`:`255,205,120`;g.addColorStop(.5,`rgba(${c},${s.v?a*1.2:a})`);
+    g.addColorStop(1,'rgba(90,50,10,0)');
+    ctx.strokeStyle=g;ctx.lineWidth=s.w*DPR;ctx.stroke();
+  }
+  requestAnimationFrame(drawSilk);
+}
+drawSilk();
+
+/* ---------- Scroll: liquid colour shift, tint, light, reveals, word highlight ---------- */
+const nav=document.getElementById('nav'),tint=document.getElementById('tint'),liquid=document.getElementById('liquid');
+const root=document.documentElement;
+function onScroll(){
+  const max=Math.max(1,document.documentElement.scrollHeight-innerHeight);
+  P=Math.min(1,scrollY/max);
+  nav.classList.toggle('solid',scrollY>60);
+  tint.style.opacity=(Math.max(0,P-.1)*1.2).toFixed(3);
+  document.getElementById('violet').style.opacity=(0.35+P*0.65).toFixed(3);
+  const blueMix=Math.min(1,Math.max(0,(P-.05)*3));
+  root.style.setProperty('--liq1',blueMix>.5?'#3d7bff':'#f0a030');
+  root.style.setProperty('--liq2',blueMix>.5?'#14306e':'#c8651a');
+  liquid.style.transform=`translateY(${-P*38}px)`;
+  document.querySelectorAll('.reveal').forEach(el=>{const r=el.getBoundingClientRect();el.classList.toggle('in',r.top<innerHeight*.88&&r.bottom>0)});
+  document.querySelectorAll('.split').forEach(el=>{
+    if(!el.dataset.ready){el.innerHTML=el.textContent.split(' ').map(w=>`<span class="word">${w}</span>`).join(' ');el.dataset.ready=1}
+    const r=el.getBoundingClientRect(),prog=Math.min(1,Math.max(0,(innerHeight*.85-r.top)/(r.height+innerHeight*.4)));
+    const ws=el.querySelectorAll('.word'),n=Math.floor(prog*ws.length);
+    ws.forEach((w,i)=>{w.classList.toggle('on',i<n);w.style.animationDelay=(i*0.14)+'s'});
+  });
+}
+addEventListener('scroll',onScroll,{passive:true});
+addEventListener('resize',onScroll);
+
+/* ---------- Products ---------- */
+const PRODUCTS=[
+  {id:1,n:'01',name:'Bois Impérial',notes:'Woody extrait · Sandalwood, smoke',size:'100 ml',price:185},
+  {id:2,n:'02',name:'Ambre Nuit',notes:'Amber & vanilla · Benzoin, tonka',size:'100 ml',price:165},
+  {id:3,n:'03',name:'Cuir Doré',notes:'Leather & oud · Saffron, labdanum',size:'50 ml',price:120},
+  {id:4,n:'04',name:'Oud Royal',notes:'Oud & rose · Damascena, incense',size:'100 ml',price:210},
+  {id:5,n:'05',name:'Vetiver Rosé',notes:'Vetiver & pink pepper · Grapefruit, cedar',size:'75 ml',price:150},
+  {id:6,n:'06',name:'Musc Violette',notes:'Violet & musk · Iris, amber dust',size:'50 ml',price:135},
+];
+const grid=document.getElementById('products');
+grid.innerHTML=PRODUCTS.map(p=>`
+  <article class="pcard reveal" data-tilt>
+    <span class="num">N° ${p.n}</span>
+    <h3>${p.name}</h3>
+    <span class="pill">${p.size}</span>
+    <p>${p.notes}</p>
+    <div class="row"><span class="price">$${p.price}</span><button class="add" data-id="${p.id}">Add to bag</button></div>
+  </article>`).join('');
+document.querySelectorAll('[data-tilt]').forEach(c=>{
+  c.addEventListener('mousemove',e=>{const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;c.style.transform=`perspective(900px) rotateY(${x*10}deg) rotateX(${-y*10}deg)`});
+  c.addEventListener('mouseleave',()=>c.style.transform='');
+});
+
+/* ---------- Bag and account (preview storage only) ---------- */
+const store={get:(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set:(k,v)=>localStorage.setItem(k,JSON.stringify(v))};
+let bag=store.get('orel-bag',{}),user=store.get('orel-user',null);
+function renderBag(){
+  const items=Object.entries(bag).map(([id,q])=>({...PRODUCTS.find(p=>p.id==id),q})).filter(i=>i.q>0);
+  const count=items.reduce((s,i)=>s+i.q,0);
+  document.getElementById('count').textContent=count;
+  document.getElementById('lines').innerHTML=items.length?items.map(i=>`
+    <div class="line"><span>${i.name} × ${i.q}</span><span>$${i.price*i.q} <button data-rm="${i.id}" style="opacity:.6;margin-left:.6rem">remove</button></span></div>`).join(''):'<p style="opacity:.6;padding-top:1rem">Your bag is empty.</p>';
+  document.getElementById('total').textContent='$'+items.reduce((s,i)=>s+i.price*i.q,0);
+}
+document.addEventListener('click',e=>{
+  const add=e.target.closest('.add');
+  if(add){
+    if(!user){openModal();return}
+    bag[add.dataset.id]=(bag[add.dataset.id]||0)+1;store.set('orel-bag',bag);renderBag();
+    add.textContent='Added ✓';setTimeout(()=>add.textContent='Add to bag',1200);
+  }
+  const rm=e.target.closest('[data-rm]');
+  if(rm){delete bag[rm.dataset.rm];store.set('orel-bag',bag);renderBag()}
+});
+const overlay=document.getElementById('overlay'),drawer=document.getElementById('drawer'),modal=document.getElementById('modal');
+function openDrawer(){renderBag();drawer.classList.add('open');overlay.classList.add('open')}
+function closeAll(){drawer.classList.remove('open');modal.classList.remove('open');overlay.classList.remove('open')}
+document.getElementById('openBag').onclick=openDrawer;
+document.getElementById('closeBag').onclick=closeAll;
+overlay.onclick=closeAll;
+document.getElementById('checkout').onclick=()=>alert('Checkout is a demo in this preview. The full build connects to the Express API.');
+
+/* Account modal: sign in / register (preview only; full build uses the real backend) */
+let mode='login';
+const $=id=>document.getElementById(id);
+function openModal(){modal.classList.add('open');overlay.classList.add('open')}
+function setMode(m){mode=m;$('mTitle').textContent=m==='login'?'Sign In':'Create Account';$('mName').style.display=m==='login'?'none':'block';$('mSubmit').textContent=m==='login'?'Sign in':'Register';$('mSwitch').textContent=m==='login'?'New here? Create an account':'Already registered? Sign in';$('mMsg').textContent=''}
+$('openAccount').onclick=()=>{ if(user){alert('Signed in as '+user.name);return} openModal() };
+$('mSwitch').onclick=()=>setMode(mode==='login'?'register':'login');
+$('mSubmit').onclick=()=>{
+  const email=$('mEmail').value.trim().toLowerCase(),pass=$('mPass').value,name=$('mName').value.trim();
+  if(!email.includes('@')||pass.length<6){$('mMsg').textContent='Enter a valid email and a password of 6+ characters.';return}
+  const users=store.get('orel-users',{});
+  if(mode==='register'){
+    if(!name){$('mMsg').textContent='Please enter your name.';return}
+    if(users[email]){$('mMsg').textContent='This email is already registered.';return}
+    users[email]={name,pass};store.set('orel-users',users);user={name,email};
+  }else{
+    if(!users[email]||users[email].pass!==pass){$('mMsg').textContent='Wrong email or password.';return}
+    user={name:users[email].name,email};
+  }
+  store.set('orel-user',user);closeAll();
+  $('mEmail').value='';$('mPass').value='';$('mName').value='';
+  $('openAccount').textContent='Hi, '+user.name.split(' ')[0];
+};
+if(user)$('openAccount').textContent='Hi, '+user.name.split(' ')[0];
+renderBag();
+
+addEventListener('pointermove',e=>{const sp=document.getElementById('spot');sp.style.left=e.clientX+'px';sp.style.top=e.clientY+'px';sp.style.opacity=1});
+/* Reveal and split observers run on scroll */
+onScroll();
+</script>
+</body>
+</html>
