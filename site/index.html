@@ -284,85 +284,104 @@ addEventListener('scroll',onScroll,{passive:true});
 addEventListener('resize',onScroll);
 
 /* ---------- Products ---------- */
-const PRODUCTS=[
-  {id:1,n:'01',name:'Bois Impérial',notes:'Woody extrait · Sandalwood, smoke',size:'100 ml',price:185},
-  {id:2,n:'02',name:'Ambre Nuit',notes:'Amber & vanilla · Benzoin, tonka',size:'100 ml',price:165},
-  {id:3,n:'03',name:'Cuir Doré',notes:'Leather & oud · Saffron, labdanum',size:'50 ml',price:120},
-  {id:4,n:'04',name:'Oud Royal',notes:'Oud & rose · Damascena, incense',size:'100 ml',price:210},
-  {id:5,n:'05',name:'Vetiver Rosé',notes:'Vetiver & pink pepper · Grapefruit, cedar',size:'75 ml',price:150},
-  {id:6,n:'06',name:'Musc Violette',notes:'Violet & musk · Iris, amber dust',size:'50 ml',price:135},
-];
 const grid=document.getElementById('products');
-grid.innerHTML=PRODUCTS.map(p=>`
+const bindTilt=()=>document.querySelectorAll('[data-tilt]').forEach(c=>{
+  c.addEventListener('mousemove',e=>{const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;c.style.transform=`perspective(900px) rotateY(${x*10}deg) rotateX(${-y*10}deg)`});
+  c.addEventListener('mouseleave',()=>c.style.transform='');
+});
+fetch('/api/products').then(r=>r.json()).then(({products})=>{
+  grid.innerHTML=products.map((p,i)=>`
   <article class="pcard reveal" data-tilt>
-    <span class="num">N° ${p.n}</span>
+    <span class="num">N° ${String(i+1).padStart(2,'0')}</span>
     <h3>${p.name}</h3>
     <span class="pill">${p.size}</span>
     <p>${p.notes}</p>
     <div class="row"><span class="price">$${p.price}</span><button class="add" data-id="${p.id}">Add to bag</button></div>
   </article>`).join('');
-document.querySelectorAll('[data-tilt]').forEach(c=>{
-  c.addEventListener('mousemove',e=>{const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;c.style.transform=`perspective(900px) rotateY(${x*10}deg) rotateX(${-y*10}deg)`});
-  c.addEventListener('mouseleave',()=>c.style.transform='');
-});
+  bindTilt();
+  onScroll();
+}).catch(()=>{grid.innerHTML='<p class="toast">Collection unavailable. Please start the server.</p>'});
 
-/* ---------- Bag and account (preview storage only) ---------- */
-const store={get:(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set:(k,v)=>localStorage.setItem(k,JSON.stringify(v))};
-let bag=store.get('orel-bag',{}),user=store.get('orel-user',null);
+/* ---------- Bag, account and checkout (live API) ---------- */
+const $=id=>document.getElementById(id);
+const overlay=$('overlay'),drawer=$('drawer'),modal=$('modal');
+let user=null,items=[],mode='login';
+const api=async(method,url,body)=>{
+  const t=localStorage.getItem('orel-token');
+  const r=await fetch(url,{method,headers:{'Content-Type':'application/json',...(t?{Authorization:'Bearer '+t}:{})},body:body?JSON.stringify(body):undefined});
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok) throw new Error(d.error||'Request failed');
+  return d;
+};
 function renderBag(){
-  const items=Object.entries(bag).map(([id,q])=>({...PRODUCTS.find(p=>p.id==id),q})).filter(i=>i.q>0);
-  const count=items.reduce((s,i)=>s+i.q,0);
-  document.getElementById('count').textContent=count;
-  document.getElementById('lines').innerHTML=items.length?items.map(i=>`
-    <div class="line"><span>${i.name} × ${i.q}</span><span>$${i.price*i.q} <button data-rm="${i.id}" style="opacity:.6;margin-left:.6rem">remove</button></span></div>`).join(''):'<p style="opacity:.6;padding-top:1rem">Your bag is empty.</p>';
-  document.getElementById('total').textContent='$'+items.reduce((s,i)=>s+i.price*i.q,0);
+  const count=items.reduce((s,i)=>s+i.qty,0);
+  $('count').textContent=count;
+  $('lines').innerHTML=items.length?items.map(i=>`
+    <div class="line"><span>${i.name} × ${i.qty}</span><span>$${i.price*i.qty} <button data-rm="${i.id}" style="opacity:.6;margin-left:.6rem">remove</button></span></div>`).join(''):'<p style="opacity:.6;padding-top:1rem">Your bag is empty.</p>';
+  $('total').textContent='$'+items.reduce((s,i)=>s+i.price*i.qty,0);
 }
-document.addEventListener('click',e=>{
+async function refreshBag(){
+  if(!localStorage.getItem('orel-token')){items=[];renderBag();return}
+  try{items=(await api('GET','/api/cart')).items}catch{items=[]}
+  renderBag();
+}
+function setUser(u){
+  user=u;
+  $('openAccount').textContent=u?'Hi, '+u.name.split(' ')[0]:'Account';
+}
+function openDrawer(){refreshBag();drawer.classList.add('open');overlay.classList.add('open')}
+function openModal(){modal.classList.add('open');overlay.classList.add('open')}
+function closeAll(){drawer.classList.remove('open');modal.classList.remove('open');overlay.classList.remove('open')}
+function setMode(m){
+  mode=m;
+  $('mTitle').textContent=m==='login'?'Sign In':'Create Account';
+  $('mName').style.display=m==='login'?'none':'block';
+  $('mSubmit').textContent=m==='login'?'Sign in':'Register';
+  $('mSwitch').textContent=m==='login'?'New here? Create an account':'Already registered? Sign in';
+  $('mMsg').textContent='';
+}
+$('openBag').onclick=openDrawer;
+$('closeBag').onclick=closeAll;
+overlay.onclick=closeAll;
+$('checkout').onclick=()=>alert('Checkout is not connected to a payment provider yet.');
+$('openAccount').onclick=()=>{
+  if(user){ if(confirm('Sign out of '+user.name+'?')){localStorage.removeItem('orel-token');setUser(null);refreshBag()} return }
+  openModal();
+};
+$('mSwitch').onclick=()=>setMode(mode==='login'?'register':'login');
+$('mSubmit').onclick=async()=>{
+  const body={email:$('mEmail').value.trim(),password:$('mPass').value,name:$('mName').value.trim()};
+  try{
+    const d=await api('POST','/api/auth/'+(mode==='login'?'login':'register'),body);
+    localStorage.setItem('orel-token',d.token);
+    setUser(d.user);
+    $('mEmail').value='';$('mPass').value='';$('mName').value='';
+    closeAll();
+    await refreshBag();
+  }catch(err){$('mMsg').textContent=err.message}
+};
+document.addEventListener('click',async e=>{
   const add=e.target.closest('.add');
   if(add){
     if(!user){openModal();return}
-    bag[add.dataset.id]=(bag[add.dataset.id]||0)+1;store.set('orel-bag',bag);renderBag();
-    add.textContent='Added ✓';setTimeout(()=>add.textContent='Add to bag',1200);
+    try{
+      await api('POST','/api/cart',{productId:Number(add.dataset.id)});
+      await refreshBag();
+      add.textContent='Added ✓';setTimeout(()=>add.textContent='Add to bag',1200);
+    }catch(err){alert(err.message)}
   }
   const rm=e.target.closest('[data-rm]');
-  if(rm){delete bag[rm.dataset.rm];store.set('orel-bag',bag);renderBag()}
-});
-const overlay=document.getElementById('overlay'),drawer=document.getElementById('drawer'),modal=document.getElementById('modal');
-function openDrawer(){renderBag();drawer.classList.add('open');overlay.classList.add('open')}
-function closeAll(){drawer.classList.remove('open');modal.classList.remove('open');overlay.classList.remove('open')}
-document.getElementById('openBag').onclick=openDrawer;
-document.getElementById('closeBag').onclick=closeAll;
-overlay.onclick=closeAll;
-document.getElementById('checkout').onclick=()=>alert('Checkout is a demo in this preview. The full build connects to the Express API.');
-
-/* Account modal: sign in / register (preview only; full build uses the real backend) */
-let mode='login';
-const $=id=>document.getElementById(id);
-function openModal(){modal.classList.add('open');overlay.classList.add('open')}
-function setMode(m){mode=m;$('mTitle').textContent=m==='login'?'Sign In':'Create Account';$('mName').style.display=m==='login'?'none':'block';$('mSubmit').textContent=m==='login'?'Sign in':'Register';$('mSwitch').textContent=m==='login'?'New here? Create an account':'Already registered? Sign in';$('mMsg').textContent=''}
-$('openAccount').onclick=()=>{ if(user){alert('Signed in as '+user.name);return} openModal() };
-$('mSwitch').onclick=()=>setMode(mode==='login'?'register':'login');
-$('mSubmit').onclick=()=>{
-  const email=$('mEmail').value.trim().toLowerCase(),pass=$('mPass').value,name=$('mName').value.trim();
-  if(!email.includes('@')||pass.length<6){$('mMsg').textContent='Enter a valid email and a password of 6+ characters.';return}
-  const users=store.get('orel-users',{});
-  if(mode==='register'){
-    if(!name){$('mMsg').textContent='Please enter your name.';return}
-    if(users[email]){$('mMsg').textContent='This email is already registered.';return}
-    users[email]={name,pass};store.set('orel-users',users);user={name,email};
-  }else{
-    if(!users[email]||users[email].pass!==pass){$('mMsg').textContent='Wrong email or password.';return}
-    user={name:users[email].name,email};
+  if(rm){
+    try{await api('DELETE','/api/cart/'+rm.dataset.rm);await refreshBag()}catch(err){alert(err.message)}
   }
-  store.set('orel-user',user);closeAll();
-  $('mEmail').value='';$('mPass').value='';$('mName').value='';
-  $('openAccount').textContent='Hi, '+user.name.split(' ')[0];
-};
-if(user)$('openAccount').textContent='Hi, '+user.name.split(' ')[0];
-renderBag();
-
-addEventListener('pointermove',e=>{const sp=document.getElementById('spot');sp.style.left=e.clientX+'px';sp.style.top=e.clientY+'px';sp.style.opacity=1});
-/* Reveal and split observers run on scroll */
+});
+addEventListener('pointermove',e=>{const sp=$('spot');sp.style.left=e.clientX+'px';sp.style.top=e.clientY+'px';sp.style.opacity=1});
+(async()=>{
+  if(localStorage.getItem('orel-token')){
+    try{setUser((await api('GET','/api/auth/me')).user)}catch{localStorage.removeItem('orel-token')}
+  }
+  await refreshBag();
+})();
 onScroll();
 </script>
 </body>
