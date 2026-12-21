@@ -1,1 +1,114 @@
-<!DOCTYPE html><html><head><title>Google Drive - Virus scan warning</title><meta http-equiv="content-type" content="text/html; charset=utf-8"/><style nonce="ujeCPDjBPqLKRtKCb6vR3g">.goog-link-button{position:relative;color:#15c;text-decoration:underline;cursor:pointer}.goog-link-button-disabled{color:#ccc;text-decoration:none;cursor:default}body{color:#222;font:normal 13px/1.4 arial,sans-serif;margin:0}.grecaptcha-badge{visibility:hidden}.uc-main{padding-top:50px;text-align:center}#uc-dl-icon{display:inline-block;margin-top:16px;padding-right:1em;vertical-align:top}#uc-text{display:inline-block;max-width:68ex;text-align:left}.uc-error-caption,.uc-warning-caption{color:#222;font-size:16px}#uc-download-link{text-decoration:none}.uc-name-size a{color:#15c;text-decoration:none}.uc-name-size a:visited{color:#61c;text-decoration:none}.uc-name-size a:active{color:#d14836;text-decoration:none}.uc-footer{color:#777;font-size:11px;padding-bottom:5ex;padding-top:5ex;text-align:center}.uc-footer a{color:#15c}.uc-footer a:visited{color:#61c}.uc-footer a:active{color:#d14836}.uc-footer-divider{color:var(--ws-sys-color-divider,#c4c7c5);width:100%}.goog-inline-block{position:relative;display:-moz-inline-box;display:inline-block}* html .goog-inline-block{display:inline}:first-child+html .goog-inline-block{display:inline}sentinel{}</style><link rel="icon" href="//ssl.gstatic.com/docs/doclist/images/drive_favicon_2026_32dp.png"/></head><body><div class="uc-main"><div id="uc-dl-icon" class="image-container"><div class="drive-sprite-aux-download-file"></div></div><div id="uc-text"><p class="uc-warning-caption">Google Drive can't scan this file for viruses.</p><p class="uc-warning-subcaption">This file is executable and may harm your computer. <p class="uc-warning-subcaption"><span class="uc-name-size"><a href="/open?id=15D02NfyRh7muIV2ttCD9R__77BwMhTbz">repo-server-index.js</a> (4.4k)</span></p></p><form id="download-form" action="https://drive.usercontent.google.com/download" method="get"><input type="submit" id="uc-download-link" class="goog-inline-block jfk-button jfk-button-action" value="Download anyway"/><input type="hidden" name="id" value="15D02NfyRh7muIV2ttCD9R__77BwMhTbz"><input type="hidden" name="export" value="download"><input type="hidden" name="confirm" value="t"><input type="hidden" name="uuid" value="9ce7536c-3688-4348-842b-f841de10833f"></form></div></div><div class="uc-footer"><hr class="uc-footer-divider"></div></body></html>
+import express from "express";
+import cors from "cors";
+import bcrypt from "bcryptjs";
+import jwt from "jsonwebtoken";
+import fs from "fs";
+import path from "path";
+import { fileURLToPath } from "url";
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const DB_FILE = path.join(__dirname, "data.json");
+const SITE_DIR = path.join(__dirname, "../site");
+const SECRET = process.env.JWT_SECRET || "orel-dev-secret-change-me";
+const PORT = process.env.PORT || 4000;
+
+const PRODUCTS = [
+  { id: 1, name: "Bois Impérial", notes: "Woody extrait · Sandalwood, smoke", size: "100 ml", price: 185 },
+  { id: 2, name: "Ambre Nuit", notes: "Amber & vanilla · Benzoin, tonka", size: "100 ml", price: 165 },
+  { id: 3, name: "Cuir Doré", notes: "Leather & oud · Saffron, labdanum", size: "50 ml", price: 120 },
+  { id: 4, name: "Oud Royal", notes: "Oud & rose · Damascena, incense", size: "100 ml", price: 210 },
+  { id: 5, name: "Vetiver Rosé", notes: "Vetiver & pink pepper · Grapefruit, cedar", size: "75 ml", price: 150 },
+  { id: 6, name: "Musc Violette", notes: "Violet & musk · Iris, amber dust", size: "50 ml", price: 135 },
+];
+
+const loadDb = () =>
+  fs.existsSync(DB_FILE) ? JSON.parse(fs.readFileSync(DB_FILE, "utf8")) : { users: [], carts: {}, nextId: 1 };
+const saveDb = (db) => fs.writeFileSync(DB_FILE, JSON.stringify(db, null, 2));
+
+const app = express();
+app.use(cors());
+app.use(express.json());
+
+const wrap = (fn) => (req, res) =>
+  Promise.resolve(fn(req, res)).catch((e) => res.status(500).json({ error: e.message || "Server error" }));
+
+const auth = (req, res, next) => {
+  const token = (req.headers.authorization || "").replace("Bearer ", "");
+  try {
+    req.user = jwt.verify(token, SECRET);
+    next();
+  } catch {
+    res.status(401).json({ error: "Please sign in first" });
+  }
+};
+
+const publicUser = (u) => ({ id: u.id, name: u.name, email: u.email });
+const signToken = (u) => jwt.sign({ id: u.id, name: u.name, email: u.email }, SECRET, { expiresIn: "7d" });
+
+app.post("/api/auth/register", wrap(async (req, res) => {
+  const { name = "", email = "", password = "" } = req.body;
+  if (!name.trim() || !email.includes("@") || password.length < 6)
+    return res.status(400).json({ error: "Name, valid email and a password of 6+ characters are required" });
+  const db = loadDb();
+  const mail = email.trim().toLowerCase();
+  if (db.users.some((u) => u.email === mail))
+    return res.status(409).json({ error: "This email is already registered" });
+  const user = {
+    id: db.nextId++,
+    name: name.trim(),
+    email: mail,
+    passwordHash: await bcrypt.hash(password, 10),
+  };
+  db.users.push(user);
+  saveDb(db);
+  res.status(201).json({ token: signToken(user), user: publicUser(user) });
+}));
+
+app.post("/api/auth/login", wrap(async (req, res) => {
+  const { email = "", password = "" } = req.body;
+  const db = loadDb();
+  const user = db.users.find((u) => u.email === email.trim().toLowerCase());
+  if (!user || !(await bcrypt.compare(password, user.passwordHash)))
+    return res.status(401).json({ error: "Wrong email or password" });
+  res.json({ token: signToken(user), user: publicUser(user) });
+}));
+
+app.get("/api/auth/me", auth, wrap(async (req, res) => {
+  const db = loadDb();
+  const user = db.users.find((u) => u.id === req.user.id);
+  if (!user) return res.status(404).json({ error: "User not found" });
+  res.json({ user: publicUser(user) });
+}));
+
+app.get("/api/products", (_req, res) => res.json({ products: PRODUCTS }));
+
+app.get("/api/cart", auth, wrap(async (req, res) => {
+  const db = loadDb();
+  const cart = db.carts[req.user.id] || {};
+  const items = Object.entries(cart).map(([pid, qty]) => {
+    const product = PRODUCTS.find((p) => p.id === Number(pid));
+    return { ...product, qty };
+  });
+  res.json({ items });
+}));
+
+app.post("/api/cart", auth, wrap(async (req, res) => {
+  const productId = Number(req.body.productId);
+  if (!PRODUCTS.some((p) => p.id === productId)) return res.status(400).json({ error: "Unknown product" });
+  const db = loadDb();
+  const cart = (db.carts[req.user.id] ||= {});
+  cart[productId] = (cart[productId] || 0) + 1;
+  saveDb(db);
+  res.json({ ok: true });
+}));
+
+app.delete("/api/cart/:productId", auth, wrap(async (req, res) => {
+  const db = loadDb();
+  if (db.carts[req.user.id]) delete db.carts[req.user.id][req.params.productId];
+  saveDb(db);
+  res.json({ ok: true });
+}));
+
+app.use(express.static(SITE_DIR));
+
+app.listen(PORT, () => console.log(`Orél server running on http://localhost:${PORT}`));
