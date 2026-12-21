@@ -37,8 +37,6 @@ server/
   package.json
 site/
   index.html      Storefront (single file, served by the API)
-resume/
-  cv-resume.html  Printable resume template
 ```
 
 ## API
